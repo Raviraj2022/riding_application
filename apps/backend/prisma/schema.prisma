@@ -1,0 +1,71 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+
+}
+
+
+enum Role {
+  RIDER
+  DRIVER
+}
+
+enum RideStatus {
+  SEARCHING
+  ASSIGNED
+  ONGOING
+  COMPLETED
+}
+
+
+
+model User{
+  id            String     @id     @default(uuid())
+  name          String
+  email         String     
+  password      String
+  role          Role
+  createdAt     DateTime        @default(now())
+
+  ridesAsRider  Ride[]          @relation("RiderRides")
+  ridesAsDriver Ride[]          @relation("DriverRides")
+
+  driverLocations DriverLocation[]
+}
+
+model Ride {
+  id            String       @id   @default(uuid())
+  riderId       String
+  driverId      String?
+  pickupLat     Float
+  pickupLng     Float
+  dropLat       Float
+  dropLng       Float
+  status        RideStatus
+  fare          Float?
+  createdAt     DateTime       @default(now())
+
+
+  rider         User @relation("RiderRides", fields: [riderId], references: [id])
+  driver        User? @relation("DriverRides", fields: [driverId], references: [id])
+
+}
+
+model DriverLocation {
+  id        String       @id   @default(uuid())
+  driverId  String       @unique
+  lat       Float
+  lng       Float
+  updatedAt DateTime @updatedAt
+
+  driver    User @relation(fields: [driverId], references: [id])
+}
